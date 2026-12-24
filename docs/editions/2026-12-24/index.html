@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23151412'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='20' font-weight='700' fill='%23f8f6f0' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --paper: #f8f6f0;
+    --ink: #151412;
+    --ink-2: #4d4a44;
+    --muted: #7d7a72;
+    --rule: #d9d5ca;
+    --rule-strong: #151412;
+    --up: #006300;
+    --down: #b42323;
+    --serif: "Source Serif 4", Georgia, serif;
+    --display: "Playfair Display", Georgia, serif;
+    --sans: Inter, "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); font-size: 18px; line-height: 1.6; }
+  a { color: inherit; }
+  .page { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+
+  .topbar { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 0; font-family: var(--sans); font-size: 13px; color: var(--ink-2); border-bottom: 1px solid var(--rule); }
+  .masthead { text-align: center; padding: 24px 0 16px; border-bottom: 3px double var(--rule-strong); }
+  .masthead .title { font-family: var(--display); font-weight: 900; font-size: clamp(40px, 8vw, 84px); line-height: 1; text-decoration: none; letter-spacing: -0.01em; }
+  .tagline { margin: 10px 0 0; font-style: italic; color: var(--ink-2); font-size: 16px; }
+
+  .strip { display: flex; gap: 0; overflow-x: auto; border-bottom: 1px solid var(--rule-strong); font-family: var(--sans); font-size: 13px; scrollbar-width: thin; }
+  .strip-item { flex: 1 0 auto; display: flex; flex-direction: column; padding: 10px 14px; border-right: 1px solid var(--rule); white-space: nowrap; }
+  .strip-item:last-child { border-right: 0; }
+  .strip-name { color: var(--muted); font-size: 12px; }
+  .strip-level { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  .chg { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+  .chg.up { color: var(--up); }
+  .chg.down { color: var(--down); }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 48px; padding-top: 32px; }
+  @media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+
+  .headline { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 5vw, 50px); line-height: 1.1; margin: 0 0 16px; text-wrap: balance; }
+  .standfirst { font-size: 21px; line-height: 1.45; color: var(--ink-2); margin: 0 0 24px; padding-bottom: 24px; border-bottom: 1px solid var(--rule); }
+  .article h2 { font-family: var(--sans); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin: 36px 0 12px; padding-top: 12px; border-top: 2px solid var(--rule-strong); }
+  .article section:first-of-type h2 { border-top: 0; padding-top: 0; margin-top: 0; }
+  .article section:first-of-type > p:first-of-type::first-letter { font-family: var(--display); float: left; font-size: 64px; line-height: 0.85; padding: 6px 8px 0 0; font-weight: 700; }
+  .article p { margin: 0 0 16px; }
+  .article ul { padding-left: 20px; }
+  .article li { margin-bottom: 8px; }
+  figure { margin: 24px 0; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--rule); }
+  figcaption { font-family: var(--sans); font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .article .sources ul { font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+  .article .sources li { margin-bottom: 4px; }
+  .sources a { word-break: break-word; }
+
+  .glance-title { font-family: var(--display); font-size: 24px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--rule-strong); }
+  .glance table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 13px; margin-bottom: 24px; }
+  .glance caption { text-align: left; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; padding: 8px 0 4px; border-bottom: 1px solid var(--rule-strong); }
+  .glance th, .glance td { padding: 5px 0; border-bottom: 1px solid var(--rule); text-align: right; font-variant-numeric: tabular-nums; }
+  .glance th[scope="row"], .glance thead th:first-child { text-align: left; font-weight: 400; padding-right: 8px; }
+  .glance thead th { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .glance td { padding-left: 8px; white-space: nowrap; }
+
+  .archive ul { list-style: none; padding: 0; margin: 24px 0; }
+  .archive li { border-bottom: 1px solid var(--rule); }
+  .archive a { display: flex; gap: 16px; padding: 14px 0; text-decoration: none; }
+  .archive-date { font-family: var(--sans); font-size: 13px; color: var(--muted); min-width: 120px; padding-top: 3px; }
+  .archive-headline { font-family: var(--display); font-size: 20px; font-weight: 700; }
+
+  .topbar-links, .topbar:has(> a) { display: flex; gap: 16px; }
+  .share { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--rule); }
+  .share-button { display: inline-block; font-family: var(--sans); font-size: 14px; font-weight: 600; text-decoration: none; color: var(--paper); background: var(--ink); padding: 10px 18px; border-radius: 4px; }
+  .share-button:hover { background: var(--ink-2); }
+
+  .about { max-width: 720px; margin: 0 auto; padding-top: 32px; }
+  .about h2 { font-family: var(--sans); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; margin: 36px 0 12px; padding-top: 12px; border-top: 2px solid var(--rule-strong); }
+  .about .steps { padding-left: 22px; }
+  .about .steps li { margin-bottom: 12px; }
+  .about .tracked { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 24px; font-family: var(--sans); font-size: 15px; }
+  .about .tracked li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--rule); }
+  .about .tracked span { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .about .tools { font-family: var(--sans); font-size: 15px; }
+
+  .footer .byline { color: var(--ink); }
+  .footer { margin-top: 48px; padding-top: 16px; border-top: 3px double var(--rule-strong); font-family: var(--sans); font-size: 13px; color: var(--ink-2); }
+</style>
+  <title>Wall Street Rallies Into Christmas Eve as Fear Gauge Sinks to 15 | The Morning Ledger</title>
+  <meta name="description" content="US stocks are climbing on a half-day session, shrugging off Tuesday&#39;s chip-stock wobble, while bitcoin jumps almost 6% and natural gas tumbles. Bond yields sit stubbornly near 5%.">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="The Morning Ledger">
+  <meta property="og:title" content="Wall Street Rallies Into Christmas Eve as Fear Gauge Sinks to 15">
+  <meta property="og:description" content="US stocks are climbing on a half-day session, shrugging off Tuesday&#39;s chip-stock wobble, while bitcoin jumps almost 6% and natural gas tumbles. Bond yields sit stubbornly near 5%.">
+  <meta property="og:url" content="https://cmacbain-1.github.io/Daily-Markets/editions/2026-12-24/">
+  <meta property="og:image" content="https://cmacbain-1.github.io/Daily-Markets/editions/2026-12-24/world.png">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <div class="page">
+    <div class="topbar">
+      <span>Thursday 24 December 2026</span>
+      <span>No. 45</span>
+      <span class="topbar-links"><a href="../../archive.html">Past editions</a> <a href="../../about.html">About</a></span>
+    </div>
+
+    <header class="masthead">
+      <a class="title" href="../../index.html">The Morning Ledger</a>
+      <p class="tagline">Markets, money and what moved them - every weekday before the opening bell</p>
+    </header>
+
+    <div class="strip" role="list" aria-label="Key market numbers">
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">S&amp;P 500</span>
+        <span class="strip-level">7,435</span>
+        <span class="chg up">+0.76%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">Nasdaq Composite</span>
+        <span class="strip-level">25,214</span>
+        <span class="chg up">+0.74%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">FTSE 100</span>
+        <span class="strip-level">10,938</span>
+        <span class="chg up">+0.28%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">DAX</span>
+        <span class="strip-level">26,306</span>
+        <span class="chg up">+1.41%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">Nikkei 225</span>
+        <span class="strip-level">60,197</span>
+        <span class="chg down">-1.34%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">US 10-year Treasury</span>
+        <span class="strip-level">5.03%</span>
+        <span class="chg up">+0 bp</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">GBP / USD</span>
+        <span class="strip-level">1.2803</span>
+        <span class="chg up">+0.04%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">WTI crude oil</span>
+        <span class="strip-level">81.08</span>
+        <span class="chg down">-0.26%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">Gold</span>
+        <span class="strip-level">3,649</span>
+        <span class="chg up">+0.83%</span>
+      </div>
+      
+      <div class="strip-item" role="listitem">
+        <span class="strip-name">Bitcoin</span>
+        <span class="strip-level">49,687</span>
+        <span class="chg up">+5.72%</span>
+      </div>
+      
+    </div>
+
+    <div class="layout">
+      <main class="article">
+        <h1 class="headline">Wall Street Rallies Into Christmas Eve as Fear Gauge Sinks to 15</h1>
+        <p class="standfirst">US stocks are climbing on a half-day session, shrugging off Tuesday&#39;s chip-stock wobble, while bitcoin jumps almost 6% and natural gas tumbles. Bond yields sit stubbornly near 5%.</p>
+
+        
+        <section>
+          <h2>The big story</h2>
+          <p>US stocks are rising on a shortened Christmas Eve session, with the S&amp;P 500 at 7,435, up 0.76%, and the Dow Jones Industrial Average at 50,540, up 0.87%. The Nasdaq Composite is up 0.74% at 25,214. All figures are as of about 12:29 p.m. New York time; the NYSE and Nasdaq close at 1:00 p.m. today and stay shut tomorrow for Christmas Day.</p>
+<p>The rebound matters because it follows a shaky Tuesday. According to Anadolu Agency, US stocks closed lower on 23 December as chipmakers tumbled on worries about tighter US export restrictions on China's access to advanced AI technology. Today's bounce erases some of that worry. The S&amp;P 500 is up 3.31% over the past week, and the Nasdaq is up 3.25%.</p>
+<p>The clearest sign of calmer nerves is the VIX, a measure of how much volatility traders expect from the S&amp;P 500 over the next 30 days, often called the "fear gauge". It sits at 15.00, down 4.34% today, 26.40% over the week and 46.98% over the month. Investors are paying far less for portfolio insurance than they were a month ago.</p>
+<p>Thin holiday trading can exaggerate moves, because fewer traders mean fewer orders to absorb big trades. Even so, the rally is broad. Every one of the 11 S&amp;P sectors is up, and the gains are not confined to the AI trade that has driven much of the year.</p>
+          
+        </section>
+        
+        <section>
+          <h2>Around the world</h2>
+          <p><strong>US.</strong> Beyond the headline indexes, small companies joined in: the Russell 2000 is up 0.64% at 2,706 and is up 9.03% for the year. The S&amp;P 500's year-to-date gain is 8.61%, but it remains below its 52-week high of 7,818.93.</p>
+<p><strong>Europe.</strong> European markets were also higher on their last full session before the holidays. The FTSE 100 in London is up 0.28% at 10,938, within touching distance of its 52-week high of 10,978.20. France's CAC 40 is up 0.32% at 8,382, and the Euro Stoxx 50 is up 0.25% at 6,257. Germany's DAX, whose latest figure is from yesterday's close (23 December), gained 1.41% to 26,306, up 5.97% over the week. No newer DAX reading was available in the data.</p>
+<p><strong>Asia.</strong> The latest Asian readings are mixed, and several are from yesterday. Japan's Nikkei 225 fell 1.34% to 60,197 on 23 December after a strong run, while Hong Kong's Hang Seng rose 1.63% to 22,593 and South Korea's KOSPI rose 0.97% to 5,223. Shanghai slipped 0.68% to 3,579. Today, Australia's ASX 200 gained 0.65% to 9,027, but India's Nifty 50 fell 0.96% to 25,280, extending a weak month (down 2.09%).</p>
+          
+          <figure>
+            <img src="world.png" alt="Major stock indexes over the past month" width="1200" height="630" loading="lazy">
+            <figcaption>Major stock indexes over the past month</figcaption>
+          </figure>
+          
+        </section>
+        
+        <section>
+          <h2>Sectors and stocks</h2>
+          <p>Gains were broad. Communication services (XLC) led, up 1.07%, with real estate (XLRE) up 1.06%. Energy (XLE) is up 0.98% and financials (XLF) up 0.97%. Technology (XLK) lagged slightly at +0.67%, and consumer discretionary (XLY) was the weakest sector at +0.60%.</p>
+<p>In Big Tech, Nvidia is up 1.08% at $142.32, though it is down 8.26% over the month and 23.39% for the year. Alphabet gained 1.11% to $292.62, Microsoft 0.79% to $463.85, Apple 0.74% to $344.96 and Meta 0.74% to $735.66. Amazon is flat (+0.04%) at $273.34, and Tesla is up 0.25% at $394.99. Broadcom is up 0.30% at $400.86, and its monthly gain of 33.38% is the standout.</p>
+<p>Banks are firmer. Bank of America rose 1.15% to $47.43, JPMorgan 0.97% to $312.00, Citigroup 0.81% to $112.38 and Goldman Sachs 0.72% to $821.46. In London, HSBC is up 1.03%.</p>
+<p>Among other heavyweights, Visa is up 1.37% to a 52-week high of $446.79. Eli Lilly gained 1.24% to $1,346 and Walmart 1.01% to $124.59. ExxonMobil is up 0.56% at $160.07 and has climbed 36.54% this year, helped by oil prices that remain far above last year's levels.</p>
+          
+          <figure>
+            <img src="sectors.png" alt="How each US sector did in the latest session" width="1200" height="630" loading="lazy">
+            <figcaption>How each US sector did in the latest session</figcaption>
+          </figure>
+          
+          <figure>
+            <img src="movers.png" alt="Biggest gainers and fallers on our watchlist" width="1200" height="630" loading="lazy">
+            <figcaption>Biggest gainers and fallers on our watchlist</figcaption>
+          </figure>
+          
+        </section>
+        
+        <section>
+          <h2>Rates, currencies and commodities</h2>
+          <p><strong>Bonds.</strong> Yields barely moved. The 10-year Treasury yield is 5.03%, unchanged on the day and 13 basis points higher over the month. (A basis point is one hundredth of a percentage point.) The 5-year is 4.87% and the 30-year is 5.43%. The 3-month Treasury bill, which tracks expectations for the Fed's policy rate, is 4.33%. Yields on 10-year debt at about 5%, up 87 basis points this year, mean borrowing is costly for governments, companies and homebuyers. Schwab's 2027 outlook names inflation as the main concern for the Federal Reserve.</p>
+<p><strong>Currencies.</strong> The US Dollar Index, which measures the dollar against a basket of major currencies, is down 0.29% at 106.06 but up 7.92% this year. The euro is at $1.0712 and sterling at $1.2803. The dollar buys 161.86 yen, close to the 52-week high of 163.86, a level at which traders often watch for Japanese intervention.</p>
+<p><strong>Commodities.</strong> Oil is slipping. Brent crude is down 2.61% at $88.28, and WTI (the US benchmark) is down 0.26% at $81.08. Both are still up more than 40% this year. Oil jumped on Tuesday as Middle East tensions rose, according to Anadolu, so today's dip looks like a pause in a volatile week. Natural gas fell 11.94% to $3.12, its sharpest move on the board. Gold rose 0.83% to $3,649, though it is down 15.95% this year, and silver jumped 3.16% to $42.77. Copper, often read as a gauge of industrial demand, rose 1.93% to $5.5155.</p>
+          
+          <figure>
+            <img src="yields.png" alt="The US 10-year yield over six months" width="1200" height="630" loading="lazy">
+            <figcaption>The US 10-year yield over six months</figcaption>
+          </figure>
+          
+        </section>
+        
+        <section>
+          <h2>Crypto</h2>
+          <p>Crypto is rebounding on a day when most traditional markets are closing. Bitcoin is up 5.72% at $49,687, the latest price at time of writing, and up 5.61% over the week. It is still down 5.83% over the month and 43.22% this year, and it remains in the lower part of its 52-week range of $43,018 to $96,929. Ethereum gained 3.62% to $1,579, Solana 3.59% to $61.27 and XRP 4.90% to $0.8125. All of the majors are down 43% to 56% since the start of the year, so today's bounce is a small step against a large decline.</p>
+          
+          <figure>
+            <img src="bitcoin.png" alt="Bitcoin over three months" width="1200" height="630" loading="lazy">
+            <figcaption>Bitcoin over three months</figcaption>
+          </figure>
+          
+        </section>
+        
+        <section>
+          <h2>On the radar</h2>
+          <p><strong>AI chips and export controls.</strong> Tuesday's sell-off hit the VanEck semiconductor fund, according to Anadolu, and the Semiconductors ETF (SMH) is down 3.20% over the week even as it is up 25.87% for the year. AMD is up 127.11% this year but down 4.10% this week, and Arm is down 3.70% over the week. Export rules for advanced chips can quickly change what these companies are able to sell, so headlines from Washington and Beijing are worth following.</p>
+<p><strong>Cybersecurity.</strong> The Cybersecurity ETF (CIBR) is at a 52-week high of $119.29, up 26.49% over the month and 67.49% this year. Palantir, which sells data-analysis software to governments and companies, is up 29.00% over the month. Investors seem to be rewarding software tied to AI and security spending.</p>
+          
+        </section>
+        
+        <section>
+          <h2>What to watch today</h2>
+          <ul>
+<li><strong>1:00 p.m. ET:</strong> NYSE and Nasdaq close early; expect thin volume and sharp moves in the final hour.</li>
+<li><strong>2:00 p.m. ET:</strong> Early close recommended by SIFMA for the US bond market, per Regards of Wall Street.</li>
+<li><strong>8:30 a.m. ET (already out):</strong> US weekly jobless claims, according to Regards of Wall Street. Some sources dispute the timing, so check the Labor Department's release.</li>
+<li><strong>Christmas Day (tomorrow):</strong> US, UK and most European markets closed; bitcoin keeps trading.</li>
+<li><strong>Oil and Middle East headlines:</strong> Brent has swung widely this week, so any news can move energy shares.</li>
+</ul>
+          
+        </section>
+        
+        <section>
+          <h2>Term of the day</h2>
+          <p><strong>Basis point.</strong> A basis point (bp) is one hundredth of a percentage point, or 0.01%. Bond traders use it because yields move in small steps and "up 0.13%" is easy to confuse with "up 13%". When the 10-year Treasury yield rises from 4.90% to 5.03%, it has risen 13 basis points. The unit is also used for interest rates: if a central bank raises rates by 25 basis points, that is a quarter of a percentage point. Because rates affect mortgages, corporate loans and government borrowing, even a few basis points across billions of dollars of debt add up to real money.</p>
+          
+        </section>
+        
+        <section class="sources">
+          <h2>Sources</h2>
+          <ul>
+<li><a href="https://aa.com.tr/en/economy/us-stocks-close-lower-as-chipmakers-tumble-over-export-restrictions/4167915">US stocks close lower as chipmakers tumble over export restrictions (Anadolu Agency)</a></li>
+<li><a href="https://www.staradvertiser.com/2026/12/21/breaking-news/wall-street-rises-for-4th-day-offsetting-chip-weakness/">Wall Street rises for 4th day, offsetting chip weakness (Honolulu Star-Advertiser)</a></li>
+<li><a href="https://www.regardsofwallstreet.com/news/stock-market-week-ahead-december-21-2026">Stock market week ahead, December 21, 2026 (Regards of Wall Street)</a></li>
+<li><a href="https://www.schwabassetmanagement.com/story/fixed-income-outlook">2027 Outlook: Treasury and Fixed Income (Schwab Asset Management)</a></li>
+<li><a href="https://oilprice.com/Energy/Crude-Oil/Brent-Surges-to-94-in-Pre-Christmas-Rally.html">Brent Surges to $94 in Pre-Christmas Rally (OilPrice.com)</a></li>
+<li><a href="https://www.newsquawk.com/headlines/newsquawk-daily-european-equity-opening-news---22nd-december-2026">Newsquawk Daily European Equity Opening News, 22 December 2026</a></li>
+</ul>
+          
+        </section>
+        
+        
+        <p class="share"><a class="share-button" href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fcmacbain-1.github.io%2FDaily-Markets%2Feditions%2F2026-12-24%2F" rel="noopener" target="_blank">Share this edition on LinkedIn</a></p>
+        
+      </main>
+
+      <aside class="glance" aria-label="Markets at a glance">
+        <h2 class="glance-title">Markets at a glance</h2>
+        
+        <table>
+          <caption>US markets</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">S&amp;P 500</th>
+              <td>7,435</td>
+              <td class="chg up">+0.76%</td>
+              <td class="chg up">+8.61%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Dow Jones</th>
+              <td>50,540</td>
+              <td class="chg up">+0.87%</td>
+              <td class="chg up">+5.15%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Nasdaq Composite</th>
+              <td>25,214</td>
+              <td class="chg up">+0.74%</td>
+              <td class="chg up">+8.49%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Russell 2000 (small caps)</th>
+              <td>2,706</td>
+              <td class="chg up">+0.64%</td>
+              <td class="chg up">+9.03%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">VIX (volatility / &#34;fear gauge&#34;)</th>
+              <td>15.00</td>
+              <td class="chg down">-4.34%</td>
+              <td class="chg up">+0.33%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Europe</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">FTSE 100</th>
+              <td>10,938</td>
+              <td class="chg up">+0.28%</td>
+              <td class="chg up">+10.14%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">FTSE 250</th>
+              <td>24,758</td>
+              <td class="chg up">+0.32%</td>
+              <td class="chg up">+10.18%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">DAX (Germany)</th>
+              <td>26,306</td>
+              <td class="chg up">+1.41%</td>
+              <td class="chg up">+7.41%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">CAC 40 (France)</th>
+              <td>8,382</td>
+              <td class="chg up">+0.32%</td>
+              <td class="chg up">+2.86%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Euro Stoxx 50</th>
+              <td>6,257</td>
+              <td class="chg up">+0.25%</td>
+              <td class="chg up">+7.95%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Asia-Pacific</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Nikkei 225 (Japan)</th>
+              <td>60,197</td>
+              <td class="chg down">-1.34%</td>
+              <td class="chg up">+19.58%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Hang Seng (Hong Kong)</th>
+              <td>22,593</td>
+              <td class="chg up">+1.63%</td>
+              <td class="chg down">-11.85%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Shanghai Composite</th>
+              <td>3,579</td>
+              <td class="chg down">-0.68%</td>
+              <td class="chg down">-9.83%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Nifty 50 (India)</th>
+              <td>25,280</td>
+              <td class="chg down">-0.96%</td>
+              <td class="chg down">-3.25%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">KOSPI (South Korea)</th>
+              <td>5,223</td>
+              <td class="chg up">+0.97%</td>
+              <td class="chg up">+23.95%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">ASX 200 (Australia)</th>
+              <td>9,027</td>
+              <td class="chg up">+0.65%</td>
+              <td class="chg up">+3.59%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Government bond yields</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">US 3-month T-bill</th>
+              <td>4.33%</td>
+              <td class="chg down">-0 bp</td>
+              <td class="chg up">+78 bp</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">US 5-year Treasury</th>
+              <td>4.87%</td>
+              <td class="chg up">+0 bp</td>
+              <td class="chg up">+115 bp</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">US 10-year Treasury</th>
+              <td>5.03%</td>
+              <td class="chg up">+0 bp</td>
+              <td class="chg up">+87 bp</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">US 30-year Treasury</th>
+              <td>5.43%</td>
+              <td class="chg up">+1 bp</td>
+              <td class="chg up">+59 bp</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Currencies</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">US Dollar Index</th>
+              <td>106.06</td>
+              <td class="chg down">-0.29%</td>
+              <td class="chg up">+7.92%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">EUR / USD</th>
+              <td>1.0712</td>
+              <td class="chg up">+0.09%</td>
+              <td class="chg down">-8.81%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">GBP / USD</th>
+              <td>1.2803</td>
+              <td class="chg up">+0.04%</td>
+              <td class="chg down">-4.93%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">USD / JPY</th>
+              <td>161.86</td>
+              <td class="chg up">+0.16%</td>
+              <td class="chg up">+3.49%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">USD / CNY</th>
+              <td>6.6684</td>
+              <td class="chg down">-0.55%</td>
+              <td class="chg down">-4.68%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Commodities</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">WTI crude oil</th>
+              <td>81.08</td>
+              <td class="chg down">-0.26%</td>
+              <td class="chg up">+41.21%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Brent crude oil</th>
+              <td>88.28</td>
+              <td class="chg down">-2.61%</td>
+              <td class="chg up">+45.08%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Natural gas</th>
+              <td>3.1200</td>
+              <td class="chg down">-11.94%</td>
+              <td class="chg down">-15.36%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Gold</th>
+              <td>3,649</td>
+              <td class="chg up">+0.83%</td>
+              <td class="chg down">-15.95%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Silver</th>
+              <td>42.77</td>
+              <td class="chg up">+3.16%</td>
+              <td class="chg down">-39.02%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Copper</th>
+              <td>5.5155</td>
+              <td class="chg up">+1.93%</td>
+              <td class="chg down">-2.03%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Crypto</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Bitcoin</th>
+              <td>49,687</td>
+              <td class="chg up">+5.72%</td>
+              <td class="chg down">-43.22%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Ethereum</th>
+              <td>1,579</td>
+              <td class="chg up">+3.62%</td>
+              <td class="chg down">-46.77%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Solana</th>
+              <td>61.27</td>
+              <td class="chg up">+3.59%</td>
+              <td class="chg down">-50.78%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">XRP</th>
+              <td>0.8125</td>
+              <td class="chg up">+4.90%</td>
+              <td class="chg down">-55.84%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>US sectors</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Technology</th>
+              <td>167.92</td>
+              <td class="chg up">+0.67%</td>
+              <td class="chg up">+17.23%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Financials</th>
+              <td>56.06</td>
+              <td class="chg up">+0.97%</td>
+              <td class="chg up">+4.01%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Energy</th>
+              <td>62.15</td>
+              <td class="chg up">+0.98%</td>
+              <td class="chg up">+42.70%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Health care</th>
+              <td>181.32</td>
+              <td class="chg up">+0.87%</td>
+              <td class="chg up">+19.06%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Consumer discretionary</th>
+              <td>119.10</td>
+              <td class="chg up">+0.60%</td>
+              <td class="chg up">+0.59%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Consumer staples</th>
+              <td>88.92</td>
+              <td class="chg up">+0.62%</td>
+              <td class="chg up">+17.85%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Industrials</th>
+              <td>169.94</td>
+              <td class="chg up">+0.81%</td>
+              <td class="chg up">+10.79%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Utilities</th>
+              <td>43.66</td>
+              <td class="chg up">+0.72%</td>
+              <td class="chg up">+5.26%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Materials</th>
+              <td>49.75</td>
+              <td class="chg up">+0.89%</td>
+              <td class="chg up">+12.03%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Real estate</th>
+              <td>45.12</td>
+              <td class="chg up">+1.06%</td>
+              <td class="chg up">+15.62%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Communication services</th>
+              <td>117.86</td>
+              <td class="chg up">+1.07%</td>
+              <td class="chg up">+1.36%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Big Tech</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Apple</th>
+              <td>344.96</td>
+              <td class="chg up">+0.74%</td>
+              <td class="chg up">+27.33%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Microsoft</th>
+              <td>463.85</td>
+              <td class="chg up">+0.79%</td>
+              <td class="chg down">-3.29%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Nvidia</th>
+              <td>142.32</td>
+              <td class="chg up">+1.08%</td>
+              <td class="chg down">-23.39%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Alphabet</th>
+              <td>292.62</td>
+              <td class="chg up">+1.11%</td>
+              <td class="chg down">-6.26%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Amazon</th>
+              <td>273.34</td>
+              <td class="chg up">+0.04%</td>
+              <td class="chg up">+18.42%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Meta</th>
+              <td>735.66</td>
+              <td class="chg up">+0.74%</td>
+              <td class="chg up">+11.82%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Tesla</th>
+              <td>394.99</td>
+              <td class="chg up">+0.25%</td>
+              <td class="chg down">-12.17%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Broadcom</th>
+              <td>400.86</td>
+              <td class="chg up">+0.30%</td>
+              <td class="chg up">+16.67%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Banks</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">JPMorgan Chase</th>
+              <td>312.00</td>
+              <td class="chg up">+0.97%</td>
+              <td class="chg down">-1.31%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Bank of America</th>
+              <td>47.43</td>
+              <td class="chg up">+1.15%</td>
+              <td class="chg down">-11.79%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Goldman Sachs</th>
+              <td>821.46</td>
+              <td class="chg up">+0.72%</td>
+              <td class="chg down">-4.62%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Morgan Stanley</th>
+              <td>169.09</td>
+              <td class="chg up">+0.82%</td>
+              <td class="chg down">-2.59%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Citigroup</th>
+              <td>112.38</td>
+              <td class="chg up">+0.81%</td>
+              <td class="chg down">-1.70%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Wells Fargo</th>
+              <td>79.86</td>
+              <td class="chg up">+0.56%</td>
+              <td class="chg down">-12.39%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">HSBC (London, pence)</th>
+              <td>1,231</td>
+              <td class="chg up">+1.03%</td>
+              <td class="chg up">+4.88%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Barclays (London, pence)</th>
+              <td>409.75</td>
+              <td class="chg up">+0.39%</td>
+              <td class="chg down">-13.89%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>Other heavyweights</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Berkshire Hathaway</th>
+              <td>587.80</td>
+              <td class="chg up">+0.41%</td>
+              <td class="chg up">+16.94%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Eli Lilly</th>
+              <td>1,346</td>
+              <td class="chg up">+1.24%</td>
+              <td class="chg up">+25.98%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Novo Nordisk</th>
+              <td>39.69</td>
+              <td class="chg up">+1.03%</td>
+              <td class="chg down">-18.11%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Johnson &amp; Johnson</th>
+              <td>257.35</td>
+              <td class="chg up">+0.46%</td>
+              <td class="chg up">+26.98%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">ExxonMobil</th>
+              <td>160.07</td>
+              <td class="chg up">+0.56%</td>
+              <td class="chg up">+36.54%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Walmart</th>
+              <td>124.59</td>
+              <td class="chg up">+1.01%</td>
+              <td class="chg up">+12.77%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Visa</th>
+              <td>446.79</td>
+              <td class="chg up">+1.37%</td>
+              <td class="chg up">+28.40%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+        <table>
+          <caption>On the come-up</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Last</th><th scope="col">Day</th><th scope="col">YTD</th></tr></thead>
+          <tbody>
+            
+            <tr>
+              <th scope="row">Semiconductors ETF</th>
+              <td>452.10</td>
+              <td class="chg up">+0.09%</td>
+              <td class="chg up">+25.87%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">AMD</th>
+              <td>486.38</td>
+              <td class="chg down">-0.25%</td>
+              <td class="chg up">+127.11%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">TSMC</th>
+              <td>350.20</td>
+              <td class="chg up">+0.10%</td>
+              <td class="chg up">+16.51%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Arm Holdings</th>
+              <td>185.48</td>
+              <td class="chg down">-1.13%</td>
+              <td class="chg up">+69.68%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Palantir</th>
+              <td>207.91</td>
+              <td class="chg up">+0.04%</td>
+              <td class="chg up">+16.97%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Cybersecurity ETF</th>
+              <td>119.29</td>
+              <td class="chg up">+0.91%</td>
+              <td class="chg up">+67.49%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Robotics &amp; AI ETF</th>
+              <td>31.94</td>
+              <td class="chg up">+2.00%</td>
+              <td class="chg down">-11.78%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Uranium ETF</th>
+              <td>30.80</td>
+              <td class="chg up">+0.88%</td>
+              <td class="chg down">-27.92%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Clean energy ETF</th>
+              <td>14.99</td>
+              <td class="chg up">+0.74%</td>
+              <td class="chg down">-8.14%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">ARK Innovation ETF</th>
+              <td>77.44</td>
+              <td class="chg up">+0.91%</td>
+              <td class="chg up">+0.68%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">Emerging markets ETF</th>
+              <td>57.26</td>
+              <td class="chg up">+0.57%</td>
+              <td class="chg up">+6.69%</td>
+            </tr>
+            
+            <tr>
+              <th scope="row">India ETF</th>
+              <td>51.92</td>
+              <td class="chg down">-0.64%</td>
+              <td class="chg down">-3.93%</td>
+            </tr>
+            
+          </tbody>
+        </table>
+        
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <p class="byline">Built by Calum MacBain
+        &middot; <a href="../../about.html">About this project</a>
+        &middot; <a href="https://github.com/cmacbain-1/Daily-Markets" rel="noopener">Code on GitHub</a></p>
+      <p>Prices from Yahoo Finance and may be delayed. Written with the help of Claude, an AI model, so it can contain mistakes.
+        <strong>For information and education only - not financial advice.</strong></p>
+    </footer>
+  </div>
+</body>
+</html>
